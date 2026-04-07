@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Dual-Currency Economy: Celsius & Mochi Ice Cream</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --celsius-color: #ff6b35;
+    --celsius-light: #fff0e8;
+    --mochi-color: #7b2d8e;
+    --mochi-light: #f3e8f7;
+    --bg: #fafafa;
+    --card-bg: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #555;
+    --border: #e0e0e0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, var(--celsius-color) 0%, var(--mochi-color) 100%);
+    color: white;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2.4rem; margin-bottom: 12px; font-weight: 700; }
+  .hero p { font-size: 1.15rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+  .section { margin-bottom: 56px; }
+  .section h2 {
+    font-size: 1.6rem;
+    margin-bottom: 24px;
+    padding-bottom: 8px;
+    border-bottom: 3px solid var(--celsius-color);
+    display: inline-block;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 700px) { .card-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+  .card p { color: var(--text-muted); font-size: 0.95rem; }
+  .card.celsius { border-left: 4px solid var(--celsius-color); }
+  .card.mochi { border-left: 4px solid var(--mochi-color); }
+  .card.neutral { border-left: 4px solid #888; }
+
+  /* Currency comparison table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 0.95rem;
+  }
+  .compare-table th, .compare-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table th { font-weight: 600; background: #f5f5f5; }
+  .compare-table .col-celsius { color: var(--celsius-color); font-weight: 600; }
+  .compare-table .col-mochi { color: var(--mochi-color); font-weight: 600; }
+
+  /* Flow diagram */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0;
+    padding: 32px 16px;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .flow-node {
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+    min-width: 130px;
+  }
+  .flow-arrow {
+    font-size: 1.6rem;
+    color: #999;
+  }
+  .flow-node.celsius-node { background: var(--celsius-light); color: var(--celsius-color); border: 2px solid var(--celsius-color); }
+  .flow-node.mochi-node { background: var(--mochi-light); color: var(--mochi-color); border: 2px solid var(--mochi-color); }
+  .flow-node.neutral-node { background: #f0f0f0; color: #444; border: 2px solid #aaa; }
+
+  /* Chart containers */
+  .chart-container {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .chart-container h3 { margin-bottom: 16px; font-size: 1.1rem; }
+  .chart-wrap { position: relative; height: 320px; }
+
+  /* Classes diagram */
+  .classes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 16px;
+  }
+  @media (max-width: 700px) { .classes-grid { grid-template-columns: 1fr; } }
+  .class-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .class-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .class-card.dist::before { background: var(--celsius-color); }
+  .class-card.freeze::before { background: #2196F3; }
+  .class-card.baker::before { background: var(--mochi-color); }
+  .class-card.arb::before { background: #4CAF50; }
+  .class-card h4 { font-size: 1.05rem; margin-bottom: 6px; }
+  .class-card .role { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 8px; }
+  .class-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+  /* Phenomena cards */
+  .phenomena-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .phenomena-card h4 { font-size: 1.05rem; margin-bottom: 8px; }
+  .phenomena-card .loop {
+    font-family: monospace;
+    background: #f8f8f8;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: 10px 0;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: #333;
+    border-left: 3px solid var(--celsius-color);
+  }
+  .phenomena-card .loop.mochi-loop { border-left-color: var(--mochi-color); }
+
+  /* Key insight callout */
+  .insight {
+    background: linear-gradient(135deg, var(--celsius-light), var(--mochi-light));
+    border-radius: 12px;
+    padding: 28px;
+    margin: 32px 0;
+    border: 1px solid #ddd;
+    text-align: center;
+  }
+  .insight .label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #888;
+    margin-bottom: 8px;
+  }
+  .insight p { font-size: 1.1rem; font-weight: 500; max-width: 600px; margin: 0 auto; }
+
+  /* Legend pills */
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  /* Sankey-style relationship diagram */
+  .relationship-svg {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>The Dual-Currency Economy</h1>
+  <p>An economic model of a society where Celsius energy drinks and Mochi Ice Cream serve as competing currencies</p>
+</div>
+
+<div class="container">
+
+  <!-- Section 1: Currency Properties -->
+  <div class="section">
+    <h2>Currency Properties</h2>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th class="col-celsius">Celsius</th>
+          <th class="col-mochi">Mochi Ice Cream</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Type</td><td>Shelf-stable canned beverage</td><td>Frozen dessert</td></tr>
+        <tr><td>Shelf Life</td><td>12-18 months</td><td>Minutes to hours without freezing</td></tr>
+        <tr><td>Storage Cost</td><td>Zero (room temperature)</td><td>High (continuous refrigeration)</td></tr>
+        <tr><td>Portability</td><td>Excellent</td><td>Poor (requires cold chain)</td></tr>
+        <tr><td>Divisibility</td><td>By volume (mL)</td><td>Discrete units only</td></tr>
+        <tr><td>Consumption Use</td><td>Energy / Caffeine</td><td>Pleasure / Dessert</td></tr>
+        <tr><td>Monetary Role</td><td>Savings &amp; store of value</td><td>Fast-circulating spending currency</td></tr>
+      </tbody>
+    </table>
+
+    <div class="insight">
+      <div class="label">Core Asymmetry</div>
+      <p>Holding Celsius costs nothing. Holding Mochi Ice Cream costs refrigeration energy every second. This single fact drives the entire economy.</p>
+    </div>
+  </div>
+
+  <!-- Section 2: Exchange Rate Dynamics -->
+  <div class="section">
+    <h2>Seasonal Exchange Rate</h2>
+    <div class="chart-container">
+      <h3>Celsius-to-MIC Exchange Rate by Season</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+        How many Celsius cans it costs to buy 1 Mochi Ice Cream across the year.
+        MIC becomes expensive in summer (high melt, high carry cost) and cheap in winter (free outdoor storage).
+      </p>
+      <div class="chart-wrap"><canvas id="exchangeChart"></canvas></div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card celsius">
+        <h3>Summer: Celsius Dominates</h3>
+        <p>MIC carry costs spike (more refrigeration needed). MIC holders dump inventory, causing a short-term glut followed by scarcity from melt losses. Celsius demand rises as a cold, refreshing drink. <strong>Celsius appreciates.</strong></p>
+      </div>
+      <div class="card mochi">
+        <h3>Winter: Currencies Converge</h3>
+        <p>MIC can be stored outdoors for free in cold climates. Carry cost collapses to zero. MIC behaves like Celsius (zero-cost holding). The two currencies approach <strong>parity</strong>, and the economy briefly acts like a single-currency system.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Supply & Demand -->
+  <div class="section">
+    <h2>Money Supply Dynamics</h2>
+    <div class="chart-container">
+      <h3>Effective Circulating Supply Over Time</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px;">
+        Celsius supply is stable (long shelf life). MIC supply oscillates — expanding with production and contracting with melt attrition and consumption.
+      </p>
+      <div class="chart-wrap"><canvas id="supplyChart"></canvas></div>
+    </div>
+
+    <div class="insight">
+      <div class="label">The Consumption Paradox</div>
+      <p>Both currencies can be consumed, permanently removing them from the money supply. Growth literally consumes the money supply: workers drink Celsius for energy, and prosperity leads people to eat MIC in celebration.</p>
+    </div>
+  </div>
+
+  <!-- Section 4: Economic Classes -->
+  <div class="section">
+    <h2>Economic Classes</h2>
+    <div class="classes-grid">
+      <div class="class-card dist">
+        <div class="role">Central Bankers</div>
+        <h4>The Distributors</h4>
+        <p>Control Celsius supply chains. Warehousing is cheap (room temp), so they stockpile and release strategically. Patient, low-cost holders who control liquidity.</p>
+      </div>
+      <div class="class-card freeze">
+        <div class="role">Rent Seekers</div>
+        <h4>The Freezer Lords</h4>
+        <p>Control refrigeration infrastructure. They charge MIC holders storage fees (denominated in Celsius). Revenue model: charge for the privilege of keeping your money from ceasing to exist.</p>
+      </div>
+      <div class="class-card baker">
+        <div class="role">The Mint</div>
+        <h4>The Mochi Bakers</h4>
+        <p>MIC producers. Must sell quickly or pay storage costs, giving them a structural incentive to keep prices low and volume high. Perpetually squeezed.</p>
+      </div>
+      <div class="class-card arb">
+        <div class="role">Market Makers</div>
+        <h4>The Arbitrageurs</h4>
+        <p>Exploit seasonal and regional price differentials. In hot climates, MIC is scarce and expensive. In cold climates, outdoor storage is free — they profit from the spread.</p>
+      </div>
+    </div>
+
+    <!-- Relationship diagram -->
+    <div class="chart-container" style="margin-top: 24px;">
+      <h3>Class Interactions &amp; Currency Flows</h3>
+      <svg class="relationship-svg" viewBox="0 0 800 360" xmlns="http://www.w3.org/2000/svg">
+        <!-- Nodes -->
+        <rect x="20" y="40" width="160" height="60" rx="10" fill="#fff0e8" stroke="#ff6b35" stroke-width="2"/>
+        <text x="100" y="67" text-anchor="middle" font-size="13" font-weight="600" fill="#ff6b35">Distributors</text>
+        <text x="100" y="85" text-anchor="middle" font-size="10" fill="#999">Celsius Supply</text>
+
+        <rect x="620" y="40" width="160" height="60" rx="10" fill="#f3e8f7" stroke="#7b2d8e" stroke-width="2"/>
+        <text x="700" y="67" text-anchor="middle" font-size="13" font-weight="600" fill="#7b2d8e">Mochi Bakers</text>
+        <text x="700" y="85" text-anchor="middle" font-size="10" fill="#999">MIC Supply</text>
+
+        <rect x="320" y="20" width="160" height="60" rx="10" fill="#e3f2fd" stroke="#2196F3" stroke-width="2"/>
+        <text x="400" y="47" text-anchor="middle" font-size="13" font-weight="600" fill="#2196F3">Freezer Lords</text>
+        <text x="400" y="65" text-anchor="middle" font-size="10" fill="#999">Storage Infrastructure</text>
+
+        <rect x="320" y="270" width="160" height="60" rx="10" fill="#e8f5e9" stroke="#4CAF50" stroke-width="2"/>
+        <text x="400" y="297" text-anchor="middle" font-size="13" font-weight="600" fill="#4CAF50">Arbitrageurs</text>
+        <text x="400" y="315" text-anchor="middle" font-size="10" fill="#999">Price Discovery</text>
+
+        <!-- Central market -->
+        <circle cx="400" cy="170" r="45" fill="#f5f5f5" stroke="#ccc" stroke-width="2"/>
+        <text x="400" y="166" text-anchor="middle" font-size="12" font-weight="600" fill="#444">Open</text>
+        <text x="400" y="182" text-anchor="middle" font-size="12" font-weight="600" fill="#444">Market</text>
+
+        <!-- Edges: Distributors -->
+        <line x1="180" y1="70" x2="355" y2="160" stroke="#ff6b35" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="245" y="105" font-size="10" fill="#ff6b35" transform="rotate(-22, 245, 105)">Celsius supply</text>
+
+        <!-- Edges: Bakers -->
+        <line x1="620" y1="70" x2="445" y2="160" stroke="#7b2d8e" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="550" y="105" font-size="10" fill="#7b2d8e" transform="rotate(22, 550, 105)">MIC supply</text>
+
+        <!-- Edges: Freezer Lords -->
+        <line x1="400" y1="80" x2="400" y2="125" stroke="#2196F3" stroke-width="2"/>
+        <text x="415" y="108" font-size="10" fill="#2196F3">storage fees</text>
+
+        <!-- Edges: Arbitrageurs -->
+        <line x1="400" y1="215" x2="400" y2="270" stroke="#4CAF50" stroke-width="2"/>
+        <text x="415" y="248" font-size="10" fill="#4CAF50">price signals</text>
+
+        <!-- Cross flows -->
+        <path d="M 180 85 Q 250 280 320 295" fill="none" stroke="#ff6b35" stroke-width="1.5" opacity="0.5"/>
+        <text x="210" y="200" font-size="9" fill="#ff6b35">regional supply</text>
+
+        <path d="M 620 85 Q 550 280 480 295" fill="none" stroke="#7b2d8e" stroke-width="1.5" opacity="0.5"/>
+        <text x="560" y="200" font-size="9" fill="#7b2d8e">regional demand</text>
+
+        <!-- Freezer ↔ Bakers -->
+        <line x1="480" y1="50" x2="620" y2="55" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="550" y="44" font-size="9" fill="#888">cold chain</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Section 5: Key Phenomena -->
+  <div class="section">
+    <h2>Key Economic Phenomena</h2>
+
+    <div class="phenomena-card">
+      <h4>The Carry Trade</h4>
+      <p style="color: var(--text-muted); font-size: 0.93rem; margin-bottom: 8px;">The dominant financial strategy — exploit MIC's carry cost to profit from its appreciation.</p>
+      <div class="loop">
+        Borrow MIC &rarr; Convert to Celsius immediately &rarr; Hold at zero cost<br>
+        &rarr; Wait for MIC supply to shrink (melt attrition) &rarr; MIC price rises<br>
+        &rarr; Convert Celsius back to MIC at better rate &rarr; Repay loan, pocket difference<br>
+        <br>
+        &#9888; Works until everyone does it &rarr; crashes MIC liquidity
+      </div>
+    </div>
+
+    <div class="phenomena-card">
+      <h4>The Caffeine Trap</h4>
+      <p style="color: var(--text-muted); font-size: 0.93rem; margin-bottom: 8px;">Economic growth consumes the money supply.</p>
+      <div class="loop">
+        High productivity needed &rarr; Workers drink Celsius for energy<br>
+        &rarr; Celsius supply contracts &rarr; Celsius appreciates<br>
+        &rarr; Output rises but money supply falls<br>
+        <br>
+        &#x1f4a1; Paradox: Economic stimulus is deflationary
+      </div>
+    </div>
+
+    <div class="phenomena-card">
+      <h4>The Dessert Bubble</h4>
+      <p style="color: var(--text-muted); font-size: 0.93rem; margin-bottom: 8px;">Prosperity triggers a self-reinforcing deflationary spiral in MIC.</p>
+      <div class="loop mochi-loop">
+        Good times &rarr; People celebrate by eating MIC<br>
+        &rarr; MIC supply drops &rarr; MIC price rises<br>
+        &rarr; Remaining holders feel wealthy &rarr; Celebrate more &rarr; Eat more MIC<br>
+        <br>
+        &#x1f6d1; Terminates when MIC is too expensive to eat (~$500/mochi)
+      </div>
+    </div>
+
+    <div class="phenomena-card">
+      <h4>The Melt Tax</h4>
+      <p style="color: var(--text-muted); font-size: 0.93rem;">Every MIC transaction has an implicit tax: the mochi is degrading while you negotiate. This incentivizes fast transactions, creating a <strong>high-velocity economy</strong>. Haggling is literally expensive. Celsius transactions, by contrast, can take as long as needed.</p>
+    </div>
+  </div>
+
+  <!-- Section 6: Dual Failure Modes -->
+  <div class="section">
+    <h2>Equilibrium &amp; Failure Modes</h2>
+
+    <div class="chart-container">
+      <h3>The Stability Spectrum</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+        The economy oscillates between two collapse scenarios. Stability exists only in the narrow band where both consumption urges are restrained.
+      </p>
+      <div class="chart-wrap"><canvas id="stabilityChart"></canvas></div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card celsius">
+        <h3>Failure Mode A: Celsius Monoculture</h3>
+        <p>Everyone hoards Celsius, spends MIC. MIC velocity is too high — nobody holds it, it can't function as a unit of account. Economy collapses to a single-currency Celsius standard.</p>
+      </div>
+      <div class="card mochi">
+        <h3>Failure Mode B: Total Deflation</h3>
+        <p>Celsius gets consumed for energy. Supply drops. MIC becomes reserve currency by default — but MIC melts. Total money supply collapses. Deflationary depression.</p>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-top: 32px;">
+      <div class="label">The Deep Irony</div>
+      <p>Stability requires a society that simultaneously resists drinking its savings <em>and</em> eating its checking account — which isn't so different from our world.</p>
+    </div>
+  </div>
+
+  <!-- Section 7: Gresham's Law Inversion -->
+  <div class="section">
+    <h2>Gresham's Law, Inverted</h2>
+    <div class="flow-diagram">
+      <div class="flow-node celsius-node">Celsius<br><small>Good money</small><br><small>(stable, zero cost)</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node neutral-node">Gets<br><strong>HOARDED</strong></div>
+      <div style="width: 60px"></div>
+      <div class="flow-node mochi-node">Mochi IC<br><small>Bad money</small><br><small>(melts, costly)</small></div>
+      <div class="flow-arrow">&rarr;</div>
+      <div class="flow-node neutral-node">Gets<br><strong>SPENT</strong></div>
+    </div>
+    <p style="text-align: center; color: var(--text-muted); font-size: 0.95rem; max-width: 600px; margin: 0 auto;">
+      Classical Gresham's Law says bad money drives out good. Here, good money (Celsius) is hoarded while bad money (MIC) circulates rapidly — but the "bad" money is also the delicious one, creating constant temptation to consume your savings.
+    </p>
+  </div>
+
+</div>
+
+<div class="footer">
+  The Dual-Currency Economy of Celsius & Mochi Ice Cream &mdash; A Speculative Economic Model
+</div>
+
+<script>
+// Chart 1: Exchange Rate
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const exchangeRate = [1.8, 1.6, 2.0, 2.5, 3.2, 4.0, 5.2, 5.5, 4.5, 3.2, 2.2, 1.8];
+const carryingCost = [0.1, 0.05, 0.15, 0.3, 0.6, 0.9, 1.3, 1.4, 1.0, 0.5, 0.2, 0.1];
+
+new Chart(document.getElementById('exchangeChart'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Celsius per 1 MIC',
+        data: exchangeRate,
+        borderColor: '#ff6b35',
+        backgroundColor: 'rgba(255,107,53,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointHoverRadius: 8,
+        borderWidth: 3,
+      },
+      {
+        label: 'MIC Carry Cost (Celsius/day)',
+        data: carryingCost,
+        borderColor: '#7b2d8e',
+        backgroundColor: 'rgba(123,45,142,0.08)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        borderWidth: 2,
+        borderDash: [6, 3],
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.dataset.label === 'Celsius per 1 MIC'
+            ? `${ctx.parsed.y} Celsius cans per Mochi`
+            : `${ctx.parsed.y} Celsius cans/day storage`
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'Celsius Cans' }
+      }
+    }
+  }
+});
+
+// Chart 2: Money Supply
+const weeks = Array.from({length: 52}, (_, i) => `W${i+1}`);
+const celsiusSupply = weeks.map((_, i) => {
+  const base = 10000;
+  const consumption = -8 * Math.sin(i / 52 * 2 * Math.PI + 1);
+  const production = 5;
+  return base + (production + consumption) * i * 0.3;
+});
+const mociSupply = weeks.map((_, i) => {
+  const base = 6000;
+  const seasonalMelt = -1200 * Math.sin(i / 52 * 2 * Math.PI - 0.5);
+  const production = 800 * Math.sin(i / 52 * 2 * Math.PI + 2);
+  const trend = -i * 1.5;
+  return base + seasonalMelt + production + trend;
+});
+
+new Chart(document.getElementById('supplyChart'), {
+  type: 'line',
+  data: {
+    labels: weeks,
+    datasets: [
+      {
+        label: 'Celsius Supply',
+        data: celsiusSupply,
+        borderColor: '#ff6b35',
+        backgroundColor: 'rgba(255,107,53,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 2.5,
+      },
+      {
+        label: 'MIC Supply',
+        data: mociSupply,
+        borderColor: '#7b2d8e',
+        backgroundColor: 'rgba(123,45,142,0.08)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        borderWidth: 2.5,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top' },
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'Units in Circulation' }
+      },
+      x: {
+        ticks: {
+          callback: (val, i) => i % 4 === 0 ? weeks[i] : '',
+          maxRotation: 0,
+        }
+      }
+    }
+  }
+});
+
+// Chart 3: Stability spectrum
+const stabilityLabels = [
+  'All Celsius\nhoarded',
+  'Celsius\ndominant',
+  'Celsius-\nleaning',
+  'Balanced\n(unstable)',
+  'MIC-\nleaning',
+  'MIC\ndominant',
+  'All MIC\nconsumed'
+];
+const stabilityData = [15, 45, 72, 90, 68, 35, 10];
+const stabilityColors = stabilityLabels.map((_, i) => {
+  if (i <= 1) return 'rgba(255,107,53,0.7)';
+  if (i >= 5) return 'rgba(123,45,142,0.7)';
+  if (i === 3) return 'rgba(76,175,80,0.7)';
+  return 'rgba(158,158,158,0.5)';
+});
+
+new Chart(document.getElementById('stabilityChart'), {
+  type: 'bar',
+  data: {
+    labels: ['All Celsius\nhoarded','Celsius\ndominant','Celsius-\nleaning','Balanced\n(unstable)','MIC-\nleaning','MIC\ndominant','All MIC\nconsumed'],
+    datasets: [{
+      label: 'Economic Stability Index',
+      data: stabilityData,
+      backgroundColor: stabilityColors,
+      borderColor: stabilityColors.map(c => c.replace('0.7', '1').replace('0.5', '0.8')),
+      borderWidth: 2,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => `Stability: ${ctx.parsed.y}/100`
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        title: { display: true, text: 'Stability Index (0-100)' }
+      },
+      x: {
+        ticks: { font: { size: 11 }, maxRotation: 0 }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
